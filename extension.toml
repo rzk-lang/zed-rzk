@@ -1,0 +1,11 @@
+id = "rzk"
+name = "Rzk"
+version = "0.1.0"
+schema_version = 1
+authors = ["Nikolai Kudasov"]
+description = "Rzk syntax highlighting and language server support."
+repository = "https://github.com/rzk-lang/zed-rzk"
+
+[grammars.rzk]
+repository = "https://github.com/rzk-lang/tree-sitter-rzk"
+rev = "bc891482018786829dfa87cb429453721bbf0fbd"
