@@ -9,3 +9,7 @@ repository = "https://github.com/rzk-lang/zed-rzk"
 [grammars.rzk]
 repository = "https://github.com/rzk-lang/tree-sitter-rzk"
 rev = "bc891482018786829dfa87cb429453721bbf0fbd"
+
+[language_servers.rzk]
+name = "Rzk"
+languages = ["Rzk"]
