@@ -1,7 +1,7 @@
 # Rzk for Zed
 
 This extension provides syntax highlighting, bracket matching, indentation,
-and an outline for `.rzk` files. It runs `rzk lsp` for diagnostics, hover,
+and an outline for `.rzk` and `.rzk.md` files. It runs `rzk lsp` for diagnostics, hover,
 completion, navigation, and formatting.
 
 ## Local installation
@@ -31,11 +31,33 @@ include:
 Go to definition on `id` in the last line should take you to the preceding
 declaration.
 
+## Literate Rzk
+
+Zed selects **Literate Rzk** for `.rzk.md` files. Include the file in
+`rzk.yaml` just as you would a plain `.rzk` file. Start each Rzk block
+with three backticks followed by `rzk` at the beginning of a line.
+Put `#lang rzk-1` in the first block only.
+
+Zed uses its Markdown parser for the document and highlights each fenced
+block in the language named on the opening line. The Rzk server sees the
+whole file, so a later block can refer to an earlier definition. Ordinary
+`.md` files keep their Markdown mode.
+
+To try it, open [examples/literate](examples/literate) as a project.
+In [arrows.rzk.md](examples/literate/arrows.rzk.md), go to definition on
+`constant` in the second block. Then replace the last `a` in
+`constant A a 1₂ = a` with `unit` and save. Rzk should report a type
+error on that line. Undo the change and save to clear the error.
+
 ## Limitations
 
-The extension leaves `.rzk.md` files in Markdown mode.
-Rzk 0.11.5 relies on file watchers for rechecking. If diagnostics are stale
-after saving, run `editor: restart language server` in Zed.
+- For hover ranges and diagnostics on save, use a build containing
+  [Rzk PR #417](https://github.com/rzk-lang/rzk/pull/417).
+  With Rzk 0.11.5, run `editor: restart language server` to refresh
+  diagnostics after saving.
+- Zed 1.33 only offers its built-in preview in Markdown mode.
+  Use the language selector to switch to **Markdown** for preview and
+  back to **Literate Rzk** for the Rzk server.
 
 ## Development
 
@@ -49,3 +71,11 @@ When updating [tree-sitter-rzk](https://github.com/rzk-lang/tree-sitter-rzk),
 pin its commit in `extension.toml` and copy `queries/highlights.scm` to
 `languages/rzk/`. To test an unpublished grammar commit, set the grammar
 repository to a local `file://` URL in your development copy.
+
+The literate mode uses the fenced code and inline Markdown conventions
+from [Zed's guide to code injections](https://zed.dev/docs/extensions/languages#code-injections).
+The list settings and query captures follow
+[Zed's Markdown support](https://github.com/zed-industries/zed/tree/v1.33.0/crates/grammars/src/markdown).
+CI checks the queries against Zed's pinned fork of
+[Matthias Deiml's Markdown grammar](https://github.com/zed-industries/tree-sitter-markdown).
+The constant arrow example uses the standard definition of a constant function.
