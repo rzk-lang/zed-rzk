@@ -12,4 +12,4 @@ rev = "bc891482018786829dfa87cb429453721bbf0fbd"
 
 [language_servers.rzk]
 name = "Rzk"
-languages = ["Rzk"]
+languages = ["Rzk", "Literate Rzk"]
