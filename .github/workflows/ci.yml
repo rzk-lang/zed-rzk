@@ -23,6 +23,28 @@ jobs:
         with:
           node-version: 24
       - run: npm install --global tree-sitter-cli@0.27.3
+      - name: Check Unicode completions
+        run: |
+          python3 - <<'PY'
+          import json, re, tomllib
+          from pathlib import Path
+          manifest = tomllib.loads(Path("extension.toml").read_text(encoding="utf-8"))
+          assert manifest["snippets"] == ["./snippets/rzk.json"]
+          entries = json.loads(Path(manifest["snippets"][0]).read_text(encoding="utf-8"))
+          symbols = {}
+          for name, entry in entries.items():
+              prefix, body = entry["prefix"], entry["body"]
+              assert re.fullmatch(r"\\[A-Za-z0-9_]+", prefix), prefix
+              assert prefix not in symbols, prefix
+              assert not body.isascii() and name.split()[0] == body, name
+              symbols[prefix] = body
+          for command, expected in {
+              r"\to": "→", r"\mapsto": "↦", r"\Sigma": "Σ", r"\sigma": "σ",
+              r"\equiv": "≡", r"\le": "≤", r"\land": "∧", r"\bot": "⊥",
+              r"\flat": "♭", r"\_2": "₂", r"\_i": "ᵢ", r"\op": "ᵒᵖ",
+          }.items():
+              assert symbols[command] == expected, command
+          PY
       - name: Check language settings and read the grammar revision
         id: grammar
         run: |
