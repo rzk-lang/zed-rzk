@@ -23,13 +23,19 @@ jobs:
         with:
           node-version: 24
       - run: npm install --global tree-sitter-cli@0.27.3
-      - name: Read the grammar revision
+      - name: Check language settings and read the grammar revision
         id: grammar
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import re, tomllib
-          with open("extension.toml", "rb") as f:
-              grammar = tomllib.load(f)["grammars"]["rzk"]
+          from pathlib import Path
+          manifest = tomllib.loads(Path("extension.toml").read_text(encoding="utf-8"))
+          grammar = manifest["grammars"]["rzk"]
+          for mode, parser, suffix in [("rzk", "rzk", "rzk"), ("literate-rzk", "markdown", "rzk.md")]:
+              path = Path("languages", mode, "config.toml")
+              config = tomllib.loads(path.read_text(encoding="utf-8"))
+              assert config["name"] in manifest["language_servers"]["rzk"]["languages"]
+              assert config["grammar"] == parser and config["path_suffixes"] == [suffix]
           assert grammar["repository"] == "https://github.com/rzk-lang/tree-sitter-rzk"
           assert re.fullmatch("[0-9a-f]{40}", grammar["rev"])
           print("rev=" + grammar["rev"])
@@ -47,3 +53,23 @@ jobs:
           for query in languages/rzk/*.scm; do
             tree-sitter query --lib-path ./rzk.so --lang-name rzk -q "$query" grammar/test/highlight/*.rzk
           done
+      # Match the built-in Markdown parser from Zed 1.33.0.
+      - uses: actions/checkout@v7
+        with:
+          repository: zed-industries/tree-sitter-markdown
+          ref: b596e737286780d7bfa9fcddceaeeb754574b352
+          path: markdown
+          persist-credentials: false
+      - name: Check Markdown queries and parse both Rzk fences independently
+        run: |
+          tree-sitter build -o markdown.so markdown/tree-sitter-markdown
+          example=examples/literate/arrows.rzk.md
+          for query in languages/literate-rzk/*.scm; do
+            tree-sitter query --lib-path ./markdown.so --lang-name markdown "$query" "$example" > "$(basename "$query").out"
+          done
+          test "$(grep -c 'injection.language,.*text: `rzk`' injections.scm.out)" = 2
+          grep -q 'injection.language,.*text: `text`' injections.scm.out
+          awk '/^```rzk$/ { n++; file = "block" n ".rzk"; next }
+               /^```$/ { file = ""; next }
+               file { print > file }' "$example"
+          tree-sitter parse --lib-path ./rzk.so --lang-name rzk -q block1.rzk block2.rzk
