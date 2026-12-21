@@ -1,0 +1,49 @@
+name: Extension
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: rustup target add wasm32-wasip2
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --target wasm32-wasip2 -- -D warnings
+      - run: cargo build --locked --release --target wasm32-wasip2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install --global tree-sitter-cli@0.27.3
+      - name: Read the grammar revision
+        id: grammar
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import re, tomllib
+          with open("extension.toml", "rb") as f:
+              grammar = tomllib.load(f)["grammars"]["rzk"]
+          assert grammar["repository"] == "https://github.com/rzk-lang/tree-sitter-rzk"
+          assert re.fullmatch("[0-9a-f]{40}", grammar["rev"])
+          print("rev=" + grammar["rev"])
+          PY
+      - uses: actions/checkout@v7
+        with:
+          repository: rzk-lang/tree-sitter-rzk
+          ref: ${{ steps.grammar.outputs.rev }}
+          path: grammar
+          persist-credentials: false
+      - name: Check Rzk queries against the pinned parser
+        run: |
+          cmp grammar/queries/highlights.scm languages/rzk/highlights.scm
+          tree-sitter build -o rzk.so grammar
+          for query in languages/rzk/*.scm; do
+            tree-sitter query --lib-path ./rzk.so --lang-name rzk -q "$query" grammar/test/highlight/*.rzk
+          done
