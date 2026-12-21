@@ -31,6 +31,26 @@ include:
 Go to definition on `id` in the last line should take you to the preceding
 declaration.
 
+## Unicode input
+
+In a `.rzk` file or an `rzk` code block, type `\to` and press Enter with
+the completion selected to insert `→`. If the menu is hidden, run
+`editor: show completions`. A backslash on its own still starts a lambda.
+
+| Type | Insert |
+| --- | --- |
+| `\to`, `\mapsto`, `\implies` | →, ↦, ⇒ |
+| `\Sigma`, `\pi1`, `\pi2` | Σ, π₁, π₂ |
+| `\equiv`, `\le`, `\land`, `\lor` | ≡, ≤, ∧, ∨ |
+| `\top`, `\bot`, `\sqcup`, `\sqcap` | ⊤, ⊥, ⊔, ⊓ |
+| `\flat`, `\sharp`, `\op` | ♭, ♯, ᵒᵖ |
+| `\bbI`, `0\_i`, `1\_2`, `x\_1` | 𝕀, 0ᵢ, 1₂, x₁ |
+
+The [full list](snippets/rzk.json) includes Greek letters and subscripts.
+The abbreviations follow Nikolai Kudasov's
+[Agda-style input method for the Rzk playground](https://github.com/rzk-lang/rzk/blob/95f71ef9b68a8f538be9f91589dda1ee6a577f6b/rzk-playground/src/editor/agda-input.ts).
+The extension adds `\pi1`, `\pi2`, `\bbI`, `\II`, and `\op` for Rzk.
+
 ## Literate Rzk
 
 Zed selects **Literate Rzk** for `.rzk.md` files. Include the file in
@@ -71,6 +91,10 @@ When updating [tree-sitter-rzk](https://github.com/rzk-lang/tree-sitter-rzk),
 pin its commit in `extension.toml` and copy `queries/highlights.scm` to
 `languages/rzk/`. To test an unpublished grammar commit, set the grammar
 repository to a local `file://` URL in your development copy.
+
+Unicode completions use [Zed's snippet format](https://zed.dev/docs/extensions/snippets).
+Registering them for Rzk also covers injected Rzk blocks and leaves Markdown
+prose alone.
 
 The literate mode uses the fenced code and inline Markdown conventions
 from [Zed's guide to code injections](https://zed.dev/docs/extensions/languages#code-injections).

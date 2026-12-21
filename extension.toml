@@ -5,6 +5,7 @@ schema_version = 1
 authors = ["Nikolai Kudasov"]
 description = "Rzk syntax highlighting and language server support."
 repository = "https://github.com/rzk-lang/zed-rzk"
+snippets = ["./snippets/rzk.json"]
 
 [grammars.rzk]
 repository = "https://github.com/rzk-lang/tree-sitter-rzk"
