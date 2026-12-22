@@ -95,3 +95,38 @@ jobs:
                /^```$/ { file = ""; next }
                file { print > file }' "$example"
           tree-sitter parse --lib-path ./rzk.so --lang-name rzk -q block1.rzk block2.rzk
+      - uses: actions/checkout@v7
+        with:
+          repository: rzk-lang/sHoTT
+          ref: f3176d918c293faa42efbdda729963aba05bbf7e
+          path: shott
+          persist-credentials: false
+      - name: Check Rzk fences, highlights and outlines in sHoTT
+        run: |
+          files=(shott/src/*/*.rzk.md)
+          tree-sitter query --lib-path ./markdown.so --lang-name markdown \
+            languages/literate-rzk/injections.scm "${files[@]}" > shott-injections.out
+          test "$(grep -c 'injection.language,.*text: `rzk`' shott-injections.out)" = 806
+
+          # Include titled fences. Keep source locations in parser errors.
+          mkdir shott-blocks
+          awk '/^```rzk([[:space:]]|$)/ {
+                 source = FILENAME
+                 sub(/^.*\//, "", source)
+                 file = "shott-blocks/" source "-" (FNR + 1) ".rzk"
+                 next
+               }
+               file && /^```$/ { close(file); file = ""; next }
+               file { print > file }' "${files[@]}"
+          blocks=(shott-blocks/*.rzk)
+          test "${#blocks[@]}" = 806
+          tree-sitter parse --lib-path ./rzk.so --lang-name rzk -qs "${blocks[@]}"
+          for query in highlights outline; do
+            tree-sitter query --lib-path ./rzk.so --lang-name rzk \
+              "languages/rzk/$query.scm" "${blocks[@]}" > "shott-$query.out"
+          done
+          awk '$1 == "#def" || $1 == "#define" { print $2 }' "${blocks[@]}" | sort > definitions
+          awk -F'`' '/ - function,/ { print $2 }' shott-highlights.out | sort > functions
+          diff -u definitions functions
+          # 1,444 definitions, 77 sections, one data type and two constructors.
+          test "$(grep -c ' - name,' shott-outline.out)" = 1524

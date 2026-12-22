@@ -129,3 +129,8 @@ The list settings and query captures follow
 CI checks the queries against Zed's pinned fork of
 [Matthias Deiml's Markdown grammar](https://github.com/zed-industries/tree-sitter-markdown).
 The constant arrow example uses the standard definition of a constant function.
+
+CI also checks a fixed revision of [sHoTT](https://github.com/rzk-lang/sHoTT)
+by the [sHoTT contributors](https://github.com/rzk-lang/sHoTT/blob/f3176d918c293faa42efbdda729963aba05bbf7e/src/CONTRIBUTORS.md).
+It checks Markdown injections, parses each Rzk block independently, compares
+highlighted function names with declarations, and counts outline entries.
