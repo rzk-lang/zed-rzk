@@ -7,7 +7,8 @@ completion, navigation, and formatting.
 ## Local installation
 
 1. Install [Rzk](https://github.com/rzk-lang/rzk) and check that
-   `rzk lsp --help` works in the project terminal.
+   `rzk lsp --help` works in the project terminal, or
+   [choose an executable](#choosing-an-rzk-executable) in Zed.
 2. Install Rust with [rustup](https://rustup.rs/). In Zed, run
    `zed: install dev extension` and select this repository.
 3. Open the directory containing `rzk.yaml` and a file listed in its
@@ -30,6 +31,31 @@ include:
 
 Go to definition on `id` in the last line should take you to the preceding
 declaration.
+
+## Choosing an Rzk executable
+
+By default, the extension runs `rzk lsp` using the executable on `PATH`.
+To use a different build, add the following to your Zed settings or to
+`.zed/settings.json` in the project root. Replace the example path with
+the absolute path to the executable.
+
+```json
+{
+  "lsp": {
+    "rzk": {
+      "binary": {
+        "path": "/absolute/path/to/rzk",
+        "arguments": ["lsp"]
+      }
+    }
+  }
+}
+```
+
+[Zed's binary override](https://zed.dev/docs/configuring-languages)
+replaces the whole command, so include `"arguments": ["lsp"]` even if you
+only change the path. Run `editor: restart language server` to apply the
+change. The setting covers both Rzk and Literate Rzk.
 
 ## Unicode input
 
