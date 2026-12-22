@@ -58,6 +58,9 @@ jobs:
               config = tomllib.loads(path.read_text(encoding="utf-8"))
               assert config["name"] in manifest["language_servers"]["rzk"]["languages"]
               assert config["grammar"] == parser and config["path_suffixes"] == [suffix]
+              # Zed uses word boundaries for Cmd-hover on names such as comp-is-segal.
+              if mode == "rzk":
+                  assert "-" in config["word_characters"]
           assert grammar["repository"] == "https://github.com/rzk-lang/tree-sitter-rzk"
           assert re.fullmatch("[0-9a-f]{40}", grammar["rev"])
           print("rev=" + grammar["rev"])

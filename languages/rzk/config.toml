@@ -1,6 +1,7 @@
 name = "Rzk"
 grammar = "rzk"
 path_suffixes = ["rzk"]
+word_characters = ["-"]
 line_comments = ["-- "]
 block_comment = ["{- ", " -}"]
 tab_size = 2
